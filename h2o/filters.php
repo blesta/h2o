@@ -94,7 +94,7 @@ class StringFilters extends FilterCollection
 
     static function escape($value, $attribute = false)
     {
-        return htmlspecialchars($value, $attribute ? ENT_QUOTES : ENT_NOQUOTES);
+        return htmlspecialchars($value ?? '', $attribute ? ENT_QUOTES : ENT_NOQUOTES);
     }
 
     static function escapejson($value)
