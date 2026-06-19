@@ -472,6 +472,8 @@ class Comment_Tag extends H2o_Node
 
 class Now_Tag extends H2o_Node
 {
+    private $format;
+    
     function __construct($argstring, $parser, $pos = 0)
     {
         $this->format = $argstring;
