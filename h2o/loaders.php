@@ -148,6 +148,8 @@ function file_loader($file)
 
 class H2o_Hash_Loader
 {
+    private $scope;
+    public $runtime;
 
     function __construct($scope, $options = [])
     {
