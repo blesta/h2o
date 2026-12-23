@@ -1,7 +1,7 @@
 <?php
 require_once 'spec_helper.php';
 
-$GLOBALS['h2o_option'] = array('loader'=> hash_loader(array(
+$GLOBALS['h2o_option'] = array('allow_file_tags' => true, 'loader'=> hash_loader(array(
     'page.html' => "{% block body %}page body{% endblock %}",
     'layout.html' => "{% block header %}header{% endblock %}".
                     "{% block body %},body{% endblock %}".
@@ -52,7 +52,7 @@ class Describe_h2o_extends_tag extends SimpleSpec {
 
 class Describe_h2o_block_variable extends SimpleSpec {
     function prepare() {
-        $this->option = array('loader' => hash_loader(array(
+        $this->option = array('allow_file_tags' => true, 'loader' => hash_loader(array(
             'page' => "{% block body %}{{ block.name }}{% endblock %}",
             'blog' => "{% block body %}depth: {{ block.depth }}{% endblock %}",
             'layout' => "{% block body %}depth: {{ block.depth }}- parent content{% endblock %}",

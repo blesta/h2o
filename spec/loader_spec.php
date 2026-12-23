@@ -9,7 +9,7 @@ class Describe_file_loader extends SimpleSpec {
         $h2o = h2o('templates/a.html');
         expects($h2o->nodelist)->should_be_a('Nodelist');
         
-        $h2o = h2o('templates/b.html');
+        $h2o = h2o('templates/b.html', array('allow_file_tags' => true));
         expects($h2o->nodelist)->should_be_a('Nodelist');
         
         $h2o = h2o('templates/emails/base.html');
@@ -21,7 +21,7 @@ class Describe_file_loader extends SimpleSpec {
         $h2o = new H2o('a.html', array('searchpath' => 'templates'));
         expects($h2o->render())->should_not_be_empty();
         
-        $h2o = new H2o(null, array('searchpath' => 'templates'));
+        $h2o = new H2o(null, array('allow_file_tags' => true, 'searchpath' => 'templates'));
         $h2o->loadTemplate('b.html');
         expects($h2o->render())->should_not_be_empty();
     }
@@ -35,6 +35,7 @@ class Describe_file_loader extends SimpleSpec {
     
     function should_load_subtemplate_upon_extends_tag() {
         $h2o = h2o('emails/campaign1.html', array(
+            'allow_file_tags' => true,
             'searchpath' => dirname(__FILE__).DS.'templates'
         ));
         expects($h2o->render())->should_match('/Dear Customer/');
@@ -45,6 +46,7 @@ class Describe_file_loader extends SimpleSpec {
     
     function should_load_subtemplate_upon_include_tag() {
         $h2o = h2o('emails/campaign3.html', array(
+            'allow_file_tags' => true,
             'searchpath' => dirname(__FILE__).DS.'templates'
         ));
         expects($h2o->render())->should_match('/abcWidgets Logo are registered trademarks/');
@@ -59,7 +61,7 @@ class Describe_file_loader extends SimpleSpec {
     }
     
     function should_invalidate_cache_if_any_subtemplates_has_updated() {
-        $opt = array('searchpath' => dirname(__FILE__).DS.'templates');
+        $opt = array('allow_file_tags' => true, 'searchpath' => dirname(__FILE__).DS.'templates');
         
         # Load template twice to make sure its cached
         $h2o = h2o('emails/campaign1.html', $opt);
@@ -78,7 +80,7 @@ class Describe_file_loader extends SimpleSpec {
 
 class Describe_hash_loader extends SimpleSpec {
     function prepare() {
-        $this->h2o = new H2o('layout.html', array('loader'=>hash_loader(array(
+        $this->h2o = new H2o('layout.html', array('allow_file_tags' => true, 'loader'=>hash_loader(array(
             'layout.html' => 
                 "{% block body %}layout text{% endblock %} {% include '_menu.html' %}",
             'index.html' => 

@@ -8,6 +8,7 @@
 require '../../h2o.php';
 
 $template = new H2o('page.html', array(
+    'allow_file_tags' => true,
     'cache_dir' => dirname(__FILE__)
 ));
 
