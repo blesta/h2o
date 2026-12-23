@@ -6,6 +6,7 @@ class Describe_include_tag extends SimpleSpec
     function prepare()
     {
         $this->option = [
+            'allow_file_tags' => true,
             'loader' => hash_loader([
                 'page.html' => "{% include '_header.html' %}{% block body %}layout text{% endblock %}{% include '_footer.html' %} ",
                 '_menu.html' => "<div id='menu'>page menu</div>",

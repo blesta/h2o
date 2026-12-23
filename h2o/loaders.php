@@ -98,7 +98,11 @@ class H2o_File_Loader extends H2o_Loader
 
         $filename = realpath($filename);
 
-        $cache = md5($filename);
+        # A cached template skips the tag checks made while parsing, so never share an entry
+        # between templates parsed with and without file tags. Increase the version whenever
+        # entries written by earlier releases must not be read
+        $file_tags = H2o::fileTagsAllowed($this->runtime->options ?? []) ? 'file_tags' : 'no_file_tags';
+        $cache = md5('v2:' . $file_tags . ':' . $filename);
         $object = $this->cache->read($cache);
         $this->cached = $object && !$this->expired($object);
 
