@@ -43,6 +43,10 @@ class H2o
             'searchpath' => false,
             'autoescape' => true,
 
+            // Allow the load, include and extends tags, which read files named by the
+            // template. Must be exactly true, and only for templates from a trusted source
+            'allow_file_tags' => false,
+
             // Enviroment setting
             'BLOCK_START' => '{%',
             'BLOCK_END' => '%}',
@@ -96,12 +100,21 @@ class H2o
 
     function loadTemplate($file)
     {
+        $this->bindLoader();
         return $this->nodelist = $this->loader->read_cache($file);
     }
 
     function loadSubTemplate($file)
     {
+        $this->bindLoader();
         return $this->loader->read($file);
+    }
+
+    # A loader may be shared, make sure it parses with the options of this instance
+    private function bindLoader()
+    {
+        if (is_object($this->loader))
+            $this->loader->runtime = $this;
     }
 
     # Build a finalized nodelist from template ready to be cached
@@ -162,8 +175,39 @@ class H2o
             throw new H2o_Error($tag . " tag doesn't exist");
         }
         $tagClass = self::$tags[$tag];
+        # Refuse before the tag is constructed, these tags read files while being parsed
+        if (self::isFileTag($tagClass) && !self::fileTagsAllowed($parser->options)) {
+            throw new H2o_Error("The '{$tag}' tag is not allowed in this template");
+        }
         $tag = new $tagClass($args, $parser, $position);
         return $tag;
+    }
+
+    /**
+     * Check whether the options allow the load, include and extends tags
+     *
+     * @param array $options
+     * @return bool
+     */
+    static function fileTagsAllowed($options)
+    {
+        return ($options['allow_file_tags'] ?? false) === true;
+    }
+
+    /**
+     * Check whether a tag class reads files named by the template. Goes by class rather
+     * than tag name so tags registered under another name are covered too
+     *
+     * @param string $tagClass
+     * @return bool
+     */
+    private static function isFileTag($tagClass)
+    {
+        foreach (['Load_Tag', 'Include_Tag', 'Extends_Tag'] as $fileTag) {
+            if (is_a($tagClass, $fileTag, true))
+                return true;
+        }
+        return false;
     }
 
     /**
