@@ -257,6 +257,9 @@ previously defined.
 There is a very good article about template inheritance in Django, in area of 
 template inheritance h2o work exactly the same way.
 
+The `extends` tag is refused by default, see the [allow_file_tags](#allow_file_tags)
+option to enable it.
+
 [Power of inheritance][3] is a very good blog post explaining inheritance 
 
  [3]:http://www2.jeffcroft.com/blog/2006/feb/25/django-templates-the-power-of-inheritance/
@@ -319,6 +322,18 @@ You can either explicity set the search path
 or It will try to find the searchpath for you
 
 `$template = new H2o('/sites/common_templates/index.html');`
+
+#### allow_file_tags
+default: `false`
+
+The `load`, `include` and `extends` tags read files named by the template, so they are
+refused with a `H2o_Error` unless this option is set to exactly `true`. It also applies to
+any template loaded through those tags, and templates are cached separately for each setting.
+
+`$template = new H2o('index.html', array('allow_file_tags' => true));`
+
+Only enable it when you control the source of the template, never for text that users
+can edit. The names given to `include` and `extends` are not restricted to the searchpath.
 
 #### cache
 define type of caching engine h2o needs to use, set to false to disable 

@@ -400,7 +400,11 @@ class Load_Tag extends H2o_Node
 
     function __construct($argstring, $parser, $pos = 0)
     {
-        $this->extension = stripcslashes(preg_replace("/^[\"'](.*)[\"']$/", "$1", $argstring));
+        $this->extension = stripcslashes(preg_replace("/^[\"'](.*)[\"']$/", "$1", (string) $argstring));
+
+        # An extension name is an identifier, never a path
+        if (!preg_match('/^[A-Za-z0-9_]+$/D', $this->extension))
+            throw new H2o_Error('Extension: invalid extension name');
 
         if ($parser->runtime->searchpath)
             $this->appendPath($parser->runtime->searchpath);
